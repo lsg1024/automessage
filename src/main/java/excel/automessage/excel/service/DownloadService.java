@@ -173,6 +173,7 @@ public class DownloadService {
     private boolean checkDateValidate(Sheet worksheet, LocalDate today) {
 
         Row row = worksheet.getRow(1);
+        if (row == null) return true;
         Cell cell = row.getCell(7);
         if (cell != null && cell.getCellType() == CellType.STRING) {
             String sellType = cell.getStringCellValue();

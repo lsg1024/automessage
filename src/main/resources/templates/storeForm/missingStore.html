@@ -1,48 +1,28 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('등록되지 않은 거래처', 'message', ~{::#content})}">
 <body>
-<div class="container">
-  <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-  <div class="jumbotron3">
+<div id="content">
+  <div class="head">
     <div>
-      <div style="display: flex; flex-direction: column;">
-        <h3>등록 되지 않은 가게 목록</h3>
-        <form th:object="${missingStores}" th:action="@{/automessage/store/miss}" method="post">
-          <table class="table" id="missingStoreTable">
-            <thead>
-            <tr>
-              <th>번호</th>
-              <th>가게 이름</th>
-              <th>전화번호</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="store, iterStat : ${missingStores}">
-              <td th:text="${iterStat.count}"></td>
-              <td><input type="text"
-                         th:name="'stores[' + (${iterStat.index}) + '].name'"
-                         th:value="${store}"/></td>
-              <td><input type="number"
-                         th:name="'stores[' + (${iterStat.index}) + '].phone'"
-                         placeholder="-없이 번호"/></td>
-            </tr>
-            </tbody>
-          </table>
-          <div style="display: flex; justify-content: center;">
-            <button type="submit" class="button">
-              <p class="btnText">저장하기</p>
-              <div class="btnTwo">
-                <p class="btnText2">등록</p>
-              </div>
-            </button>
-          </div>
-        </form>
-      </div>
+      <h1>등록되지 않은 거래처</h1>
+      <p>전화번호를 넣어 저장하면 바로 문자 확인으로 넘어갑니다.</p>
     </div>
   </div>
+  <form th:action="@{/automessage/store/miss}" method="post">
+    <div class="sheet table-wrap">
+      <table>
+        <thead><tr><th>번호</th><th>거래처 이름</th><th>전화번호</th></tr></thead>
+        <tbody>
+        <tr th:each="store, iterStat : ${missingStores}">
+          <td class="col-no" th:text="${iterStat.count}"></td>
+          <td><input class="input" type="text" aria-label="거래처 이름" th:name="'stores[' + ${iterStat.index} + '].name'" th:value="${store}"></td>
+          <td><input class="input" type="tel" aria-label="전화번호" placeholder="숫자만 입력" th:name="'stores[' + ${iterStat.index} + '].phone'"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="actions" style="margin-top: 18px"><button class="btn btn--main">저장하고 문자 확인</button></div>
+  </form>
 </div>
 </body>
 </html>

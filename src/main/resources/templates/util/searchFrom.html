@@ -1,22 +1,13 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<div th:fragment="search(url)" style="display: flex; flex-direction: row-reverse;">
-  <form id="search" class="search-box" method="get" th:action="@{/automessage/{url}(url=${url})}" style="display: flex">
-    <div class="dropdown">
-      <button class="dropbtn" type="button" onclick="toggleDropdown()">
-                <span id="selectedCategory" class="dropbtn_content"
-                      th:text="${#strings.equals(param.category, 'all') ? '전체 보기' :
-                               #strings.equals(param.category, 'null') ? '미등록 번호' :
-                               #strings.equals(param.category, 'notnull') ? '등록 번호' : '전체 보기'}">전체 보기</span>
-      </button>
-      <div id="dropdownMenu" class="dropdown-content">
-        <div onclick="selectCategory('전체 보기', 'all')">전체 보기</div>
-        <div onclick="selectCategory('미등록 번호', 'null')">미등록 번호</div>
-        <div onclick="selectCategory('등록 번호', 'notnull')">등록 번호</div>
-      </div>
-    </div>
-    <input type="hidden" name="category" id="category" th:value="${param.category ?: 'all'}">
-    <input class="search-input" type="text" name="query" placeholder="검색" th:value="${param.query}">
-  </form>
-</div>
+<html xmlns:th="http://www.thymeleaf.org">
+<form th:fragment="search(url)" class="search" method="get" role="search" th:action="@{|/automessage/${url}|}"
+      th:with="q=${param.query != null ? param.query[0] : ''}, c=${param.category != null ? param.category[0] : 'all'}">
+  <select class="select" name="category" aria-label="번호 등록 여부" data-submit>
+    <option value="all" th:selected="${c == 'all'}">전체</option>
+    <option value="notnull" th:selected="${c == 'notnull'}">번호 있음</option>
+    <option value="null" th:selected="${c == 'null'}">번호 없음</option>
+  </select>
+  <input class="input" type="search" name="query" aria-label="거래처 이름" placeholder="거래처 이름" th:value="${q}">
+  <button class="btn">찾기</button>
+</form>
+</html>

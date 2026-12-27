@@ -1,107 +1,41 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('거래처', 'stores', ~{::#content})}">
 <body>
-
-<div class="container">
-    <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-
-    <div th:replace="~{util/searchFrom :: search(${url})}"></div>
-
-    <div style="display: flex; height: 700px; align-content: flex-start; flex-wrap: wrap;">
-        <table class="table" style="margin-top: 10px">
-            <thead>
-            <tr>
-                <th style="width: 10%;">번호</th>
-                <th style="width: 30%;">이름</th>
-                <th style="width: 30%;">전화번호</th>
-                <th style="width: 30%;">수정/삭제</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="store, stat : ${storePage.content}">
-                <td class="storeList_td" th:text="${(currentPage - 1) * 10 + stat.index + 1}"></td>
-                <td class="storeList_td" th:text="${store.storeName}"></td>
-                <td class="storeList_td" th:text="${store.storePhoneNumber}"></td>
-                <td>
-                    <div style="display: flex">
-                        <form th:action="@{/automessage/stores/{id}(id=${store.storeId})}" method="get" style="margin-right: 5px">
-                            <button class="btn btn-primary">수정</button>
-                        </form>
-                        <form th:action="@{/automessage/store/{id}(id=${store.storeId})}" method="post" style="display:inline;">
-                            <input type="hidden" name="_method" value="delete"/> <!-- hidden input to simulate DELETE method -->
-                            <input type="hidden" name="category" th:value="${param.category}"/>
-                            <input type="hidden" name="query" th:value="${param.query}"/>
-                            <input type="hidden" name="storeName" th:value="${store.storeName}"/>
-                            <input type="hidden" name="storePhoneNumber" th:value="${store.storePhoneNumber}"/>
-                            <button type="submit" class="btn btn-danger"
-                                    onclick="return confirm('정말로 삭제하시겠습니까?')">
-                                삭제
-                            </button>
-                        </form>
-                    </div>
-
-                </td>
-            </tr>
-            </tbody>
-        </table>
+<div id="content">
+  <div class="head">
+    <h1>거래처</h1>
+    <div class="actions">
+      <a class="btn" th:href="@{/automessage/new/stores}">엑셀로 등록</a>
+      <a class="btn btn--main" th:href="@{/automessage/new/store}">거래처 등록</a>
     </div>
-
-    <input type="hidden" id="errorMessage" th:value="${errorMessage}">
-
-    <div th:replace="~{util/navigation :: pagination(${url}, ${startPage}, ${endPage}, ${currentPage}, ${totalPages})}"></div>
+  </div>
+  <form th:replace="~{util/searchFrom :: search(${url})}"></form>
+  <div class="sheet table-wrap">
+    <p class="empty" th:if="${storePage.isEmpty()}">조건에 맞는 거래처가 없습니다.</p>
+    <table th:unless="${storePage.isEmpty()}">
+      <thead><tr><th>번호</th><th>이름</th><th>전화번호</th><th>관리</th></tr></thead>
+      <tbody>
+      <tr th:each="store, stat : ${storePage.content}">
+        <td class="col-no" th:text="${(currentPage - 1) * 10 + stat.index + 1}"></td>
+        <td th:text="${store.storeName}"></td>
+        <td th:text="${store.storePhoneNumber ?: '번호 없음'}"></td>
+        <td class="col-act">
+          <div class="actions">
+            <a class="btn btn--small" th:href="@{/automessage/stores/{id}(id=${store.storeId})}">수정</a>
+            <form th:action="@{/automessage/store/{id}(id=${store.storeId})}" method="post" data-confirm="이 거래처를 삭제할까요?">
+              <input type="hidden" name="category" th:value="${param.category != null ? param.category[0] : 'all'}">
+              <input type="hidden" name="query" th:value="${param.query != null ? param.query[0] : ''}">
+              <input type="hidden" name="storeName" th:value="${store.storeName}">
+              <input type="hidden" name="storePhoneNumber" th:value="${store.storePhoneNumber}">
+              <button class="btn btn--small btn--danger">삭제</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <nav th:replace="~{util/navigation :: pagination(${url}, ${startPage}, ${endPage}, ${currentPage}, ${totalPages})}"></nav>
 </div>
-
 </body>
-<script th:inline="javascript">
-
-    document.addEventListener("DOMContentLoaded", function () {
-
-        let response = [[${errorMessage}]];
-
-        if (response) {
-            alert(response);
-        }
-
-    })
-
-    document.addEventListener("DOMContentLoaded", function () {
-
-        let response = [[${response}]];
-
-        if (response) {
-            alert(response);
-        }
-
-    })
-
-    function toggleDropdown() {
-        document.getElementById("dropdownMenu").classList.toggle("show");
-    }
-
-    function selectCategory(categoryName, categoryValue) {
-        document.getElementById("selectedCategory").innerText = categoryName;
-        document.getElementById("category").value = categoryValue;
-        const custom_toggle = document.getElementById("search");
-
-        toggleDropdown();
-        custom_toggle.submit();
-    }
-
-    function navigateToPage(url , page) {
-        const query = document.querySelector('.search-input').value;
-        const category = document.getElementById("category").value;
-        location.href = `/automessage/${url}?page=${page}&query=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}`;
-    }
-
-    window.onclick = function(event) {
-        if (!event.target.closest('.dropdown')) { // 부모 요소 확인 방식으로 개선
-            document.querySelectorAll('.dropdown-content.show').forEach(dropdown => {
-                dropdown.classList.remove('show');
-            });
-        }
-    }
-
-</script>
+</html>

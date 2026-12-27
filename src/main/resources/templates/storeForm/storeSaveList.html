@@ -1,34 +1,24 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('등록 결과', 'stores', ~{::#content})}">
 <body>
-
-  <div class="container">
-    <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-    <table class="table">
-      <thead>
-      <tr>
-        <th>번호</th>
-        <th>이름</th>
-        <th>전화번호</th>
-      </tr>
-      </thead>
+<div id="content">
+  <div class="head">
+    <h1>엑셀에서 읽은 거래처</h1>
+    <a class="btn btn--main" th:href="@{/automessage/stores}">거래처 목록 보기</a>
+  </div>
+  <p class="notice">이름이나 전화번호가 이미 등록된 거래처는 저장하지 않았습니다.</p>
+  <div class="sheet table-wrap">
+    <table>
+      <thead><tr><th>번호</th><th>이름</th><th>전화번호</th></tr></thead>
       <tbody>
       <tr th:each="data, iterStat : ${storeList.stores}">
-        <td th:text="${iterStat.count}"></td>
+        <td class="col-no" th:text="${iterStat.count}"></td>
         <td th:text="${data.name}"></td>
-        <td th:text="${data.phone}"></td>
+        <td th:text="${data.phone ?: '번호 없음'}"></td>
       </tr>
       </tbody>
     </table>
   </div>
+</div>
 </body>
-<script th:inline="javascript">
-
-  let message = [[${success}]]
-  alert(message);
-
-</script>
 </html>

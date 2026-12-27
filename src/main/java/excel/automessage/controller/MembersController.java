@@ -130,7 +130,7 @@ public class MembersController {
         int startPage = ((currentPage - 1) / size) * size + 1;
         int endPage =  Math.min(startPage + size - 1, totalPage);
 
-        if (page > totalPage) {
+        if (page > Math.max(totalPage, 1)) {
             redirectAttributes.addFlashAttribute("response", "유효하지 않은 페이지 입니다.");
             return "redirect:/automessage/admin";
         }

@@ -1,31 +1,11 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('거래처 등록', 'stores', ~{::#content})}">
 <body>
-<div class="container">
-  <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-    <div class="jumbotron">
-      <div style="display: flex; align-items: center; flex-direction: column; margin-bottom: 50px;">
-        <div style="display: flex; justify-content: center;" >
-          <form action="/automessage/new/stores" method="get" enctype="multipart/form-data">
-              <button type="submit" class="button">
-                <p class="btnText">엑셀</p>
-                <div class="btnTwo">
-                  <p class="btnText2">등록</p>
-                </div>
-              </button>
-          </form>
-          <form action="/automessage/new/store" method="get" style="margin-left: 20px">
-              <button type="submit" class="button">
-
-                <p class="btnText">직접 입력</p>
-                <div class="btnTwo">
-                  <p class="btnText2">등록</p>
-                </div>
-              </button>
-          </form>
-        </div>
-    </div>
+<div id="content">
+  <div class="head"><h1>거래처 등록</h1></div>
+  <div class="links" style="margin-top: 0">
+    <a th:href="@{/automessage/new/store}"><strong>직접 입력</strong><span>이름과 전화번호 입력</span></a>
+    <a th:href="@{/automessage/new/stores}"><strong>엑셀로 등록</strong><span>여러 거래처를 한 번에 등록</span></a>
   </div>
 </div>
 </body>

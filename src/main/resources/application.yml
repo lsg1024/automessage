@@ -62,4 +62,19 @@ server:
   port: 8002
   forward-headers-strategy: native
 
+khan:
+  user-id: ${KHAN_USER_ID:}
+  password: ${KHAN_PASSWORD:}
 
+scraping:
+  enabled: ${SCRAPING_ENABLED:false}
+  order-cron: "${SCRAPING_ORDER_CRON:0 30 15 * * MON-FRI}"
+  sale-cron: "${SCRAPING_SALE_CRON:0 30 17 * * MON-FRI}"
+
+sms:
+  provider: ${SMS_PROVIDER:naver}
+
+nhn-cloud-sms:
+  app-key: ${NHN_SMS_APP_KEY:}
+  secret-key: ${NHN_SMS_SECRET_KEY:}
+  sender-phone: ${NHN_SMS_SENDER_PHONE:}

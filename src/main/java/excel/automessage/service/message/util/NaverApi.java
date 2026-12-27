@@ -8,6 +8,7 @@ import excel.automessage.dto.message.MessageResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.hc.client5.http.utils.Base64;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -28,7 +29,8 @@ import java.util.List;
 
 @Slf4j
 @Component
-public class NaverApi {
+@ConditionalOnProperty(name = "sms.provider", havingValue = "naver", matchIfMissing = true)
+public class NaverApi implements SmsSender {
 
     @Value("${naver-cloud-sms.accessKey}")
     private String accessKey;
@@ -42,13 +44,19 @@ public class NaverApi {
     @Value("${naver-cloud-sms.senderPhone}")
     private String phone;
 
-    public MessageResponseDTO requestNaverSmsApi(MessageDTO messageDto) throws JsonProcessingException, RestClientException, URISyntaxException, InvalidKeyException, NoSuchAlgorithmException {
+    @Override
+    public MessageResponseDTO send(MessageDTO message) {
+        try {
+            return requestNaverSmsApi(message);
+        } catch (Exception e) {
+            throw new SmsSendException(e.getMessage(), e);
+        }
+    }
+
+    private MessageResponseDTO requestNaverSmsApi(MessageDTO messageDto) throws JsonProcessingException, RestClientException, URISyntaxException, InvalidKeyException, NoSuchAlgorithmException {
 
         Long time = System.currentTimeMillis();
         String Sign = makeSignature(time);
-
-        log.info("Sing : {}", Sign);
-        log.info("time : {}", time);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

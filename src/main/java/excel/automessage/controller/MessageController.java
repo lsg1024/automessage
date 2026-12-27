@@ -151,19 +151,19 @@ public class MessageController {
         //중복 요청 체크
         if (idempotencyRedisService.isDuplicateRequest(idempotencyKey)) {
             log.info("중복 요청 감지: " + idempotencyKey);
-            redirectAttributes.addFlashAttribute("responses", "중복데이터 발생");
+            redirectAttributes.addFlashAttribute("duplicate", true);
             return "redirect:/automessage/message/result";
         }
 
         idempotencyRedisService.saveIdempotencyKey(idempotencyKey);
 
-        List<Integer> errorMessage = new ArrayList<>();
+        List<String> failedStores = new ArrayList<>();
 //      메시지 전송
-        List<MessageResponseDTO> responses = messageService.checkMessageSend(messageListDTO, errorMessage);
+        List<MessageResponseDTO> responses = messageService.checkMessageSend(messageListDTO, failedStores);
 
 //      전송 결과를 모델에 추가
-        redirectAttributes.addFlashAttribute("responses", responses);
-        redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
+        redirectAttributes.addFlashAttribute("sentCount", responses.size());
+        redirectAttributes.addFlashAttribute("failedStores", failedStores);
 
         // 전송 결과 페이지로 리다이렉트
         return "redirect:/automessage/message/result";
@@ -202,7 +202,7 @@ public class MessageController {
             int startPage = ((currentPage - 1) / size) * size + 1;
             int endPage = Math.min(startPage + size - 1, totalPage);
 
-            if (page > totalPage) {
+            if (page > Math.max(totalPage, 1)) {
                 redirectAttributes.addFlashAttribute("errorMessage", "유효하지 않은 페이지 입니다.");
                 return "redirect:/automessage/message/log?";
             }
