@@ -31,6 +31,15 @@ public class ExcelFileStore {
         }
     }
 
+    public Optional<byte[]> read(String fileName) {
+        Path file = directory.resolve(fileName);
+        try {
+            return Files.exists(file) ? Optional.of(Files.readAllBytes(file)) : Optional.empty();
+        } catch (IOException e) {
+            throw new ScrapingException(fileName + " 파일을 읽지 못했습니다.", e);
+        }
+    }
+
     public Optional<Instant> lastModified(String fileName) {
         Path file = directory.resolve(fileName);
         try {

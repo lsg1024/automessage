@@ -17,6 +17,7 @@
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${saleFile.type})}" method="post" data-busy="판매관리 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
+        <a class="btn" th:href="@{/automessage/slips/received/{type}(type=${saleFile.type})}">전표 받기</a>
         <a class="btn btn--main" th:href="@{/automessage/message/auto_send}">오늘 문자 만들기</a>
       </div>
     </section>
@@ -40,6 +41,7 @@
   <div class="links">
     <a th:href="@{/automessage/message/file_send}"><strong>파일로 문자 만들기</strong><span>직접 받은 판매관리 엑셀 사용</span></a>
     <a th:href="@{/automessage/order/additional}"><strong>추가 주문장 만들기</strong><span>기존 주문을 뺀 새 항목만 정리</span></a>
+    <a th:href="@{/automessage/slips}"><strong>전표 인쇄 파일 만들기</strong><span>직접 받은 엑셀을 인쇄용으로 변환</span></a>
     <a th:href="@{/automessage/new/store}"><strong>거래처 등록</strong><span>이름과 전화번호 입력</span></a>
   </div>
 

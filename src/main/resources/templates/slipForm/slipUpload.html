@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('전표 인쇄', 'slip', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head">
+    <div>
+      <h1>전표 인쇄</h1>
+      <p>골드펜에서 받은 엑셀을 한 칸에 한 건씩 담은 인쇄용 엑셀로 바꿉니다.</p>
+    </div>
+  </div>
+  <form class="sheet sheet--pad sheet--narrow" th:action="@{/automessage/slips}" method="post" enctype="multipart/form-data">
+    <label class="drop">
+      <strong>엑셀 파일을 끌어다 놓거나 눌러서 선택</strong>
+      <span>전표 종류는 열 이름으로 구분합니다</span>
+      <input type="file" name="file" accept=".xls,.xlsx">
+    </label>
+    <div class="actions" style="margin-top: 18px">
+      <button type="submit" class="btn btn--main">인쇄용 엑셀 받기</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>
