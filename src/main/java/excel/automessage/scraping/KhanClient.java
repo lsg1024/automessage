@@ -33,7 +33,7 @@ public class KhanClient {
 
     private final KhanProperties properties;
 
-    public byte[] download(KhanExportType type, LocalDate date) {
+    public byte[] download(KhanExportType type, LocalDate from, LocalDate to) {
         if (!properties.hasCredentials()) {
             throw new ScrapingException("거래처 사이트 계정이 설정되지 않았습니다.");
         }
@@ -46,7 +46,7 @@ public class KhanClient {
 
         login(session);
         try {
-            return send(session, request(type.pathFor(date)).GET().build());
+            return send(session, request(type.pathFor(from, to)).GET().build());
         } finally {
             logout(session);
         }

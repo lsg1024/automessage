@@ -4,6 +4,7 @@
 <div id="content">
   <div class="head">
     <h1 th:text="${#temporals.format(#temporals.createToday(), 'M월 d일')} + ' 업무'">오늘 업무</h1>
+    <a class="btn" th:if="${scrapingEnabled}" th:href="@{/automessage/schedules}">받는 시각 설정</a>
   </div>
 
   <div class="slip">
@@ -17,7 +18,7 @@
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${saleFile.type})}" method="post" data-busy="판매관리 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
-        <a class="btn" th:href="@{/automessage/slips/received/{type}(type=${saleFile.type})}">전표 받기</a>
+        <a class="btn" th:href="@{/automessage/slips/received/{type}(type=${saleFile.type})}">전표 보기</a>
         <a class="btn btn--main" th:href="@{/automessage/message/auto_send}">오늘 문자 만들기</a>
       </div>
     </section>
@@ -40,14 +41,14 @@
     <section class="slip__row">
       <div>
         <h2>수리 전표</h2>
-        <p>오늘 접수한 수리를 인쇄용 엑셀로 만듭니다.</p>
+        <p>오늘 접수한 수리를 라벨로 인쇄합니다.</p>
       </div>
       <div class="slip__time" th:insert="~{fragments/received :: received(${repairFile})}"></div>
       <div class="actions">
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${repairFile.type})}" method="post" data-busy="수리리스트 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
-        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 받기</a>
+        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 보기</a>
       </div>
     </section>
   </div>
@@ -55,7 +56,7 @@
   <div class="links">
     <a th:href="@{/automessage/message/file_send}"><strong>파일로 문자 만들기</strong><span>직접 받은 판매관리 엑셀 사용</span></a>
     <a th:href="@{/automessage/order/additional}"><strong>추가 주문장 만들기</strong><span>기존 주문을 뺀 새 항목만 정리</span></a>
-    <a th:href="@{/automessage/slips}"><strong>전표 인쇄 파일 만들기</strong><span>직접 받은 엑셀을 인쇄용으로 변환</span></a>
+    <a th:href="@{/automessage/slips}"><strong>전표 인쇄</strong><span>날짜로 조회하거나 직접 받은 엑셀 사용</span></a>
     <a th:href="@{/automessage/new/store}"><strong>거래처 등록</strong><span>이름과 전화번호 입력</span></a>
   </div>
 

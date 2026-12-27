@@ -186,6 +186,41 @@
     count();
   }
 
+  const tagForm = document.getElementById('tag_form');
+  if (tagForm) {
+    const boxes = Array.from(tagForm.querySelectorAll('.tag input'));
+    const toggle = document.getElementById('tag_toggle');
+    const print = document.getElementById('tag_print');
+    const excel = document.getElementById('tag_excel');
+
+    const count = function () {
+      const picked = boxes.filter(function (box) { return box.checked; }).length;
+      print.textContent = picked + '장 인쇄';
+      print.disabled = excel.disabled = picked === 0;
+      toggle.textContent = picked === boxes.length ? '모두 해제' : '모두 선택';
+    };
+
+    const fit = function (tag) {
+      const text = tag.querySelector('.tag__text');
+      const style = getComputedStyle(tag);
+      const room = tag.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      for (let size = 8; size >= 4; size -= 0.25) {
+        tag.style.setProperty('--size', size);
+        if (text.scrollHeight <= room * 0.97) break;
+      }
+    };
+
+    boxes.forEach(function (box) { box.addEventListener('change', count); });
+    toggle.addEventListener('click', function () {
+      const next = boxes.some(function (box) { return !box.checked; });
+      boxes.forEach(function (box) { box.checked = next; });
+      count();
+    });
+    print.addEventListener('click', function () { window.print(); });
+    document.fonts.ready.then(function () { tagForm.querySelectorAll('.tag').forEach(fit); });
+    count();
+  }
+
   const addRow = document.getElementById('addRowButton');
   if (addRow) {
     addRow.addEventListener('click', function () {

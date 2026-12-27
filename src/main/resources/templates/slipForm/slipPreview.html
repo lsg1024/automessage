@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('전표 확인', 'slip', ~{::#content})}">
+<body>
+<div id="content">
+  <style>@page { size: 40mm 30mm; margin: 0; }</style>
+  <div class="head">
+    <div>
+      <h1>전표 확인</h1>
+      <p th:text="${preview.title} + ', ' + ${preview.cards.size()} + '건'"></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="tag_toggle">모두 해제</button>
+      <a class="btn" th:href="@{/automessage/slips}">다시 조회</a>
+    </div>
+  </div>
+  <form id="tag_form" th:action="@{/automessage/slips/excel}" method="post">
+    <input type="hidden" name="layout" th:value="${preview.layout.name()}">
+    <div class="tags">
+      <label class="tag" th:each="card : ${preview.cards}">
+        <input type="checkbox" name="cards" th:value="${card}" checked>
+        <span class="tag__text" th:text="${card}"></span>
+      </label>
+    </div>
+    <div class="sendbar">
+      <span>용지 40 × 30mm. 인쇄 창에서 라벨 프린터를 고르세요.</span>
+      <div class="actions">
+        <button type="submit" class="btn" id="tag_excel">엑셀 받기</button>
+        <button type="button" class="btn btn--main" id="tag_print">인쇄</button>
+      </div>
+    </div>
+  </form>
+</div>
+</body>
+</html>

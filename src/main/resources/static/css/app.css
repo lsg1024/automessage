@@ -158,3 +158,35 @@ dialog .actions { margin-top: 20px; justify-content: flex-end; }
   .slip .actions { justify-content: flex-start; }
   .btn { min-height: 44px; }
 }
+
+.block { margin-bottom: 30px; }
+.block h2 { margin-bottom: 12px; font-size: 18px; }
+.search .input--date { width: 160px; }
+
+.schedule { display: grid; grid-template-columns: 1fr 110px 130px auto auto; gap: 20px; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--rule); }
+.schedule h2 { font-size: 18px; }
+.schedule__days { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; border: 0; }
+.schedule__days legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.tags { display: grid; grid-template-columns: repeat(auto-fill, 68mm); gap: 14px; }
+.tag { --scale: 1.7; position: relative; display: block; width: calc(40mm * var(--scale)); height: calc(29.5mm * var(--scale)); padding: calc(1.2mm * var(--scale)); overflow: hidden; background: #fff; outline: 1px solid var(--rule); cursor: pointer; }
+.tag:has(input:checked) { outline: 2px solid var(--petrol); }
+.tag:has(input:focus-visible) { outline: 3px solid var(--gold); }
+.tag:not(:has(input:checked)) .tag__text { opacity: .35; }
+.tag input { position: absolute; right: 8px; bottom: 8px; width: 20px; height: 20px; accent-color: var(--petrol); }
+.tag__text { display: block; max-height: 100%; font-size: calc(var(--size, 8) * 1pt * var(--scale)); line-height: 1.22; white-space: pre-wrap; word-break: break-all; }
+
+@media (max-width: 860px) {
+  .schedule { grid-template-columns: 1fr; gap: 12px; padding: 18px 16px; }
+}
+
+@media print {
+  body { background: #fff; }
+  .side, .head, .sendbar, .notice { display: none !important; }
+  .shell, .tags { display: block; min-height: 0; }
+  .main { max-width: none; padding: 0; }
+  .tag { --scale: 1; break-after: page; break-inside: avoid; }
+  .tag, .tag:has(input:checked) { outline: 0; }
+  .tag input, .tag:not(:has(input:checked)) { display: none; }
+  .tag__text { color: #000; }
+}

@@ -26,6 +26,7 @@ import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class ExcelDownloadServiceTest {
@@ -89,26 +90,42 @@ class ExcelDownloadServiceTest {
     }
 
     @Test
-    @DisplayName("내보내기 주소에 날짜가 두 번 들어간다")
+    @DisplayName("내보내기 주소는 기간만 바뀌고 건수를 제한하지 않는다")
     void exportPath() {
         for (KhanExportType type : KhanExportType.values()) {
-            String path = type.pathFor(LocalDate.of(2026, 1, 5));
-
-            assertThat(URI.create("https://example.com" + path).getRawQuery().split("2026-01-05", -1)).hasSize(3);
+            assertThat(sql(type)).contains("between '2026-01-05' and  '2026-01-07'").doesNotContain("limit");
         }
+        assertThat(sql(KhanExportType.REPAIR)).contains("orders.order_type='수리'").doesNotContain("주문");
     }
 
     @Test
-    @DisplayName("수리 내보내기는 수리 접수만 조회한다")
-    void repairPath() {
-        String query = URI.create("https://example.com" + KhanExportType.REPAIR.pathFor(LocalDate.of(2026, 1, 5))).getQuery();
+    @DisplayName("기간 조회는 받아 둔 파일과 상태를 바꾸지 않는다")
+    void fetch() throws IOException {
+        LocalDate from = LocalDate.of(2026, 1, 5);
+        LocalDate to = LocalDate.of(2026, 1, 7);
+        given(khanClient.download(KhanExportType.ORDER, from, to)).willReturn((HEADER + "</table>").getBytes(StandardCharsets.UTF_8));
 
-        assertThat(URLDecoder.decode(query, StandardCharsets.UTF_8))
-                .contains("orders.order_type='수리'", "between '2026-01-05' and")
-                .doesNotContain("주문");
+        assertThat(service.fetch(KhanExportType.ORDER, from, to)).isNotEmpty();
+        assertThat(Files.readString(file)).isEqualTo("이전 파일");
+        verifyNoInteractions(excelRedisService);
+    }
+
+    @Test
+    @DisplayName("거꾸로 된 기간과 3개월을 넘는 기간은 조회하지 않는다")
+    void invalidPeriod() {
+        LocalDate day = LocalDate.of(2026, 1, 5);
+
+        assertThatThrownBy(() -> service.fetch(KhanExportType.ORDER, day, day.minusDays(1))).hasMessageContaining("시작일");
+        assertThatThrownBy(() -> service.fetch(KhanExportType.ORDER, day, day.plusMonths(3).plusDays(1))).hasMessageContaining("3개월");
+        verifyNoInteractions(khanClient);
+    }
+
+    private String sql(KhanExportType type) {
+        String path = type.pathFor(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 7));
+        return URLDecoder.decode(URI.create("https://example.com" + path).getQuery(), StandardCharsets.UTF_8);
     }
 
     private void respondWith(String html) {
-        given(khanClient.download(eq(KhanExportType.ORDER), any())).willReturn(html.getBytes(StandardCharsets.UTF_8));
+        given(khanClient.download(eq(KhanExportType.ORDER), any(), any())).willReturn(html.getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -44,7 +44,7 @@ class KhanClientTest {
     @Test
     @DisplayName("로그인한 세션으로 파일을 받고 로그아웃한다")
     void download() {
-        byte[] content = client().download(KhanExportType.ORDER, DATE);
+        byte[] content = client().download(KhanExportType.ORDER, DATE, DATE);
 
         assertThat(new String(content, StandardCharsets.UTF_8)).isEqualTo("export");
         assertThat(calls).anySatisfy(call -> assertThat(call)
@@ -60,7 +60,7 @@ class KhanClientTest {
     void loginRefused() {
         loginCheckBody = "alert('fail');";
 
-        assertThatThrownBy(() -> client().download(KhanExportType.ORDER, DATE))
+        assertThatThrownBy(() -> client().download(KhanExportType.ORDER, DATE, DATE))
                 .isInstanceOf(ScrapingException.class).hasMessageContaining("거절");
         assertThat(calls).noneMatch(call -> call.startsWith("/orders/"));
     }
@@ -70,7 +70,7 @@ class KhanClientTest {
     void securityCode() {
         securityCodeCheck = "Y";
 
-        assertThatThrownBy(() -> client().download(KhanExportType.SALE, DATE))
+        assertThatThrownBy(() -> client().download(KhanExportType.SALE, DATE, DATE))
                 .isInstanceOf(ScrapingException.class).hasMessageContaining("보안코드");
     }
 
@@ -79,7 +79,7 @@ class KhanClientTest {
     void exportError() {
         exportStatus = 500;
 
-        assertThatThrownBy(() -> client().download(KhanExportType.SALE, DATE))
+        assertThatThrownBy(() -> client().download(KhanExportType.SALE, DATE, DATE))
                 .isInstanceOf(ScrapingException.class).hasMessageContaining("500");
     }
 
