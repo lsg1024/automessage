@@ -2,8 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/gate :: page('로그인', ~{::#content})}">
 <body>
 <div id="content">
-  <h1>오톡 로그인</h1>
-  <p>종로 칸 출고 알림</p>
+  <h1>로그인</h1>
   <div th:replace="~{fragments/notices :: notices}"></div>
   <form th:action="@{/login}" th:object="${loginForm}" method="post">
     <label class="field"><span>아이디</span><input class="input" type="text" autocomplete="username" required th:field="*{memberId}"></label>

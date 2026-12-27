@@ -7,48 +7,42 @@
     <a class="btn" th:if="${scrapingEnabled}" th:href="@{/automessage/schedules}">받는 시각 설정</a>
   </div>
 
-  <div class="slip">
-    <section class="slip__row">
-      <div>
-        <h2>출고 문자</h2>
-        <p>판매관리 파일로 거래처별 문자를 만듭니다.</p>
-      </div>
-      <div class="slip__time" th:insert="~{fragments/received :: received(${saleFile})}"></div>
+  <div class="jobs">
+    <section class="job job--sms">
+      <div class="job__name"><h2>출고 문자</h2><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></div>
+      <p>판매관리 파일로 거래처별 문자를 만듭니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${saleFile})}"></div>
       <div class="actions">
+        <a class="btn btn--main" th:href="@{/automessage/message/auto_send}">오늘 문자 만들기</a>
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${saleFile.type})}" method="post" data-busy="판매관리 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
         <a class="btn" th:href="@{/automessage/slips/received/{type}(type=${saleFile.type})}">전표 보기</a>
-        <a class="btn btn--main" th:href="@{/automessage/message/auto_send}">오늘 문자 만들기</a>
       </div>
     </section>
 
-    <section class="slip__row">
-      <div>
-        <h2>공장 주문장</h2>
-        <p>주문리스트 파일을 공장별 엑셀로 나눕니다.</p>
-      </div>
-      <div class="slip__time" th:insert="~{fragments/received :: received(${orderFile})}"></div>
+    <section class="job job--order">
+      <div class="job__name"><h2>공장 주문장</h2><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg></div>
+      <p>주문리스트 파일을 공장별 엑셀로 나눕니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${orderFile})}"></div>
       <div class="actions">
+        <button type="button" class="btn btn--main" id="orderZip">전체 ZIP 받기</button>
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${orderFile.type})}" method="post" data-busy="주문리스트 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
         <button type="button" class="btn" id="orderPick">공장 골라 받기</button>
-        <button type="button" class="btn btn--main" id="orderZip">전체 ZIP 받기</button>
       </div>
     </section>
 
-    <section class="slip__row">
-      <div>
-        <h2>수리 전표</h2>
-        <p>오늘 접수한 수리를 라벨로 인쇄합니다.</p>
-      </div>
-      <div class="slip__time" th:insert="~{fragments/received :: received(${repairFile})}"></div>
+    <section class="job job--repair">
+      <div class="job__name"><h2>수리 전표</h2><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg></div>
+      <p>오늘 접수한 수리를 라벨로 인쇄합니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${repairFile})}"></div>
       <div class="actions">
+        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 보기</a>
         <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${repairFile.type})}" method="post" data-busy="수리리스트 파일을 받는 중입니다">
           <button class="btn">새로 받기</button>
         </form>
-        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 보기</a>
       </div>
     </section>
   </div>

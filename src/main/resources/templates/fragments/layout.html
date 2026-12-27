@@ -9,17 +9,18 @@
   <link rel="icon" th:href="@{/images/favicon2.png}">
 </head>
 <body>
+<svg th:replace="~{fragments/icons :: icons}"></svg>
 <div class="shell">
   <header class="side">
-    <a class="side__brand" th:href="@{/automessage}">오톡<span>종로 칸 출고 알림</span></a>
+    <a class="side__brand" th:href="@{/automessage}"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg><span>오톡<small>종로 칸 출고 알림</small></span></a>
     <nav class="side__nav" aria-label="주 메뉴">
-      <a th:href="@{/automessage}" th:attr="aria-current=${nav == 'home' ? 'page' : null}">오늘 업무</a>
-      <a th:href="@{/automessage/message}" th:attr="aria-current=${nav == 'message' ? 'page' : null}">문자 보내기</a>
-      <a th:href="@{/automessage/message/log}" th:attr="aria-current=${nav == 'log' ? 'page' : null}">발송 기록</a>
-      <a th:href="@{/automessage/stores}" th:attr="aria-current=${nav == 'stores' ? 'page' : null}">거래처</a>
-      <a th:href="@{/automessage/order/additional}" th:attr="aria-current=${nav == 'order' ? 'page' : null}">추가 주문장</a>
-      <a th:href="@{/automessage/slips}" th:attr="aria-current=${nav == 'slip' ? 'page' : null}">전표 인쇄</a>
-      <a sec:authorize="hasRole('ADMIN')" th:href="@{/automessage/admin}" th:attr="aria-current=${nav == 'admin' ? 'page' : null}">사용자 관리</a>
+      <a th:href="@{/automessage}" th:attr="aria-current=${nav == 'home' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>오늘 업무</a>
+      <a th:href="@{/automessage/message}" th:attr="aria-current=${nav == 'message' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg>문자 보내기</a>
+      <a th:href="@{/automessage/message/log}" th:attr="aria-current=${nav == 'log' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>발송 기록</a>
+      <a th:href="@{/automessage/stores}" th:attr="aria-current=${nav == 'stores' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-stores"/></svg>거래처</a>
+      <a th:href="@{/automessage/order/additional}" th:attr="aria-current=${nav == 'order' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg>추가 주문장</a>
+      <a th:href="@{/automessage/slips}" th:attr="aria-current=${nav == 'slip' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg>전표 인쇄</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/automessage/admin}" th:attr="aria-current=${nav == 'admin' ? 'page' : null}"><svg class="icon" aria-hidden="true"><use href="#i-admin"/></svg>사용자 관리</a>
     </nav>
     <div class="side__account" sec:authorize="isAuthenticated()">
       <span sec:authentication="name"></span>
