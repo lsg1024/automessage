@@ -24,6 +24,11 @@ public class ExcelDownloadScheduler {
         run(KhanExportType.SALE);
     }
 
+    @Scheduled(cron = "${scraping.repair-cron:-}", zone = "Asia/Seoul")
+    public void downloadRepairs() {
+        run(KhanExportType.REPAIR);
+    }
+
     private void run(KhanExportType type) {
         try {
             excelDownloadService.download(type);

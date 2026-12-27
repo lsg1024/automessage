@@ -70,6 +70,7 @@ scraping:
   enabled: ${SCRAPING_ENABLED:false}
   order-cron: "${SCRAPING_ORDER_CRON:0 30 15 * * MON-FRI}"
   sale-cron: "${SCRAPING_SALE_CRON:0 30 17 * * MON-FRI}"
+  repair-cron: "${SCRAPING_REPAIR_CRON:-}"
 
 sms:
   provider: ${SMS_PROVIDER:naver}

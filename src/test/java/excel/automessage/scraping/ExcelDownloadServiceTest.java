@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -95,6 +96,16 @@ class ExcelDownloadServiceTest {
 
             assertThat(URI.create("https://example.com" + path).getRawQuery().split("2026-01-05", -1)).hasSize(3);
         }
+    }
+
+    @Test
+    @DisplayName("수리 내보내기는 수리 접수만 조회한다")
+    void repairPath() {
+        String query = URI.create("https://example.com" + KhanExportType.REPAIR.pathFor(LocalDate.of(2026, 1, 5))).getQuery();
+
+        assertThat(URLDecoder.decode(query, StandardCharsets.UTF_8))
+                .contains("orders.order_type='수리'", "between '2026-01-05' and")
+                .doesNotContain("주문");
     }
 
     private void respondWith(String html) {

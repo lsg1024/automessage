@@ -33,7 +33,18 @@ public enum KhanExportType {
                     + "_type%253D%2527%25EC%25A3%25BC%25EB%25AC%25B8%2527%2B%2Band%2B%2B%2528orders.order_date%2Bbetween%2B%2527{date"
                     + "}%2527%2Band%2B%2B%2527{date}%2527%2529%2B%2Band%2Borders.order_type%253D%2527%25EC%25A3%25BC%25EB%25AC%25B8%2"
                     + "527%2B%2B%2B%2Border%2Bby%2Borders.order_date%252Corders.order_no%2Bdesc%2B%2Blimit%2B0%252C20&file_name=%EC%A"
-                    + "3%BC%EB%AC%B8%EB%A6%AC%EC%8A%A4%ED%8A%B8.xls&lst_num=");
+                    + "3%BC%EB%AC%B8%EB%A6%AC%EC%8A%A4%ED%8A%B8.xls&lst_num="),
+
+    REPAIR("수리리스트", "수리리스트.xls", "todayRepairFile",
+            List.of("접수번호", "제조사", "접수일"),
+            "/orders/excel_save.htm?myquery=select%2Borders.%252A%252C%2B%2Bproduct.photo%2Bas%2Bphoto%252Cproduc"
+                    + "t.seller_no%252Cproduct.no%2Bas%2Bphoto_no%2B%2Bfrom%2Borders%2B%2B%2BLEFT%2BJOIN%2Bproduct%2BON%2Bo"
+                    + "rders.model%253Dproduct.model%2Bwhere%2B%2B%2Borders.action%2521%253D%2527%25EC%2582%25AD%25EC%25A0%"
+                    + "259C%2527%2Band%2Borders.order_type%253D%2527%25EC%2588%2598%25EB%25A6%25AC%2527%2B%2Band%2B%2B%2528"
+                    + "orders.order_date%2Bbetween%2B%2527{date}%2527%2Band%2B%2B%2527{date}%2527%2529%2B%2Band%2Borders.or"
+                    + "der_type%253D%2527%25EC%2588%2598%25EB%25A6%25AC%2527%2B%2B%2B%2Border%2Bby%2Borders.order_date%252C"
+                    + "orders.order_no%2Bdesc%2B%2Blimit%2B0%252C20&file_name=%EC%88%98%EB%A6%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8"
+                    + ".xls&lst_num=");
 
     private final String label;
     private final String fileName;

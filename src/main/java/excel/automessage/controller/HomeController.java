@@ -33,6 +33,7 @@ public class HomeController {
 
         model.addAttribute("saleFile", excelFileStatusService.status(KhanExportType.SALE));
         model.addAttribute("orderFile", excelFileStatusService.status(KhanExportType.ORDER));
+        model.addAttribute("repairFile", excelFileStatusService.status(KhanExportType.REPAIR));
         model.addAttribute("scrapingEnabled", scrapingEnabled);
 
         return "home";

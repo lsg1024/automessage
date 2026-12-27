@@ -36,6 +36,20 @@
         <button type="button" class="btn btn--main" id="orderZip">전체 ZIP 받기</button>
       </div>
     </section>
+
+    <section class="slip__row">
+      <div>
+        <h2>수리 전표</h2>
+        <p>오늘 접수한 수리를 인쇄용 엑셀로 만듭니다.</p>
+      </div>
+      <div class="slip__time" th:insert="~{fragments/received :: received(${repairFile})}"></div>
+      <div class="actions">
+        <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${repairFile.type})}" method="post" data-busy="수리리스트 파일을 받는 중입니다">
+          <button class="btn">새로 받기</button>
+        </form>
+        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 받기</a>
+      </div>
+    </section>
   </div>
 
   <div class="links">
