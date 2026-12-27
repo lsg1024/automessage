@@ -195,7 +195,7 @@ dialog .actions { margin-top: 26px; justify-content: flex-end; }
 .gate__box .input { min-height: 54px; }
 .gate__box .check { margin-bottom: 24px; color: var(--ink-soft); font-size: 15px; }
 .gate__box .btn { width: 100%; min-height: 56px; font-size: 17px; }
-.gate__box > .gate__foot { margin-top: 24px; color: var(--ink-soft); font-size: 15px; text-align: center; }
+.gate__box .gate__foot { margin-top: 24px; color: var(--ink-soft); font-size: 15px; text-align: center; }
 
 @media (max-width: 1180px) {
   .schedule { grid-template-columns: 1fr auto 150px; }
