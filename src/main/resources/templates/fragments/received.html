@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="received(file)">
+  <strong th:classappend="${!file.today} ? 'is-long'" th:text="${file.receivedAt ?: '파일 없음'}"></strong>
+  <span class="is-bad" th:if="${file.failed}">마지막 받기 실패</span>
+  <span class="is-ok" th:if="${!file.failed and file.today}">오늘 받음</span>
+  <span class="is-late" th:if="${!file.failed and !file.today}">오늘 파일이 아직 없습니다</span>
+</th:block>
+</html>

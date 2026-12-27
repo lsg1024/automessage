@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="notices" role="status">
+  <p class="notice" th:unless="${#strings.isEmpty(success)}" th:text="${success}"></p>
+  <p class="notice" th:unless="${#strings.isEmpty(response)}" th:text="${response}"></p>
+  <p class="notice" th:unless="${#strings.isEmpty(message)}" th:text="${message}"></p>
+  <p class="notice notice--error" th:unless="${#strings.isEmpty(errorMessage)}" th:text="${errorMessage}"></p>
+</div>
+</html>

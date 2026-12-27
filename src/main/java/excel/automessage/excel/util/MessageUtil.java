@@ -84,6 +84,9 @@ public class MessageUtil {
 
         if (option) {
             row = worksheet.getRow(1);
+            if (row == null) {
+                throw new IllegalArgumentException("판매 내역이 없는 파일입니다.\n수동으로 입력해주세요.");
+            }
             cell = row.getCell(3); //자동화 옵션의 경우 엑셀에서 날짜 체크
             if (cell != null && cell.getCellType() == CellType.STRING) {
                 String sellType = cell.getStringCellValue();

@@ -12,7 +12,7 @@ import excel.automessage.repository.MessageHistoryRepository;
 import excel.automessage.repository.MessageStorageRepository;
 import excel.automessage.repository.StoreRepository;
 import excel.automessage.excel.util.MessageUtil;
-import excel.automessage.service.message.util.NaverApi;
+import excel.automessage.service.message.util.SmsSender;
 import excel.automessage.excel.util.ExcelSheetUtils;
 import io.micrometer.core.annotation.Timed;
 import jakarta.persistence.EntityNotFoundException;
@@ -46,7 +46,7 @@ public class MessageService {
     private final StoreRepository storeRepository;
     private final MessageStorageRepository messageStorageRepository;
     private final MessageHistoryRepository messageHistoryRepository;
-    private final NaverApi naverApi;
+    private final SmsSender smsSender;
 
     // 메시지 정보 업로드
     @Transactional
@@ -86,14 +86,14 @@ public class MessageService {
 
     // 메시지 전송
     @Transactional
-    public List<MessageResponseDTO> checkMessageSend(MessageListDTO messageListDTO, List<Integer> errorMessage) {
+    public List<MessageResponseDTO> checkMessageSend(MessageListDTO messageListDTO, List<String> failedStores) {
         log.info("checkMessageTransmission Service");
         List<MessageDTO> messageDTOList = new ArrayList<>();
 
         // 메시지 전송 여부 구분
         isCheckboxSelected(messageListDTO, messageDTOList);
 
-        return messageSend(messageDTOList, errorMessage);
+        return messageSend(messageDTOList, failedStores);
     }
 
     // 메시지 로그 전체 조회
@@ -139,12 +139,12 @@ public class MessageService {
     }
 
     // 메시지 전송
-    private List<MessageResponseDTO> messageSend(List<MessageDTO> messageDTOList, List<Integer> errorMessage) {
+    private List<MessageResponseDTO> messageSend(List<MessageDTO> messageDTOList, List<String> failedStores) {
         List<MessageResponseDTO> responses = new ArrayList<>();
         List<MessageHistory> messageHistories = new ArrayList<>();
 
         // 전송 승인된 메시지 전송 및 에러 처리
-        approvedMessageSend(messageDTOList, errorMessage, responses, messageHistories);
+        approvedMessageSend(messageDTOList, failedStores, responses, messageHistories);
 
         // 메시지 스토리지 초기화
         MessageStorage messageStorage = MessageStorage.builder()
@@ -190,23 +190,22 @@ public class MessageService {
         }
     }
 
-    private void approvedMessageSend(List<MessageDTO> messageDTOList, List<Integer> errorMessage, List<MessageResponseDTO> responses, List<MessageHistory> messageHistories) {
-        for (int i = 0; i < messageDTOList.size(); i++) {
-            MessageDTO messageDTO = messageDTOList.get(i);
+    private void approvedMessageSend(List<MessageDTO> messageDTOList, List<String> failedStores, List<MessageResponseDTO> responses, List<MessageHistory> messageHistories) {
+        for (MessageDTO messageDTO : messageDTOList) {
             if (!MessageUtil.isOnlyNumber(messageDTO.getTo())) {
                 log.error("전화번호 형식 오류로 인한 메시지 전송 실패 {}", messageDTO.getTo());
-                errorMessage.add(i + 1);
+                failedStores.add(messageDTO.getStoreName());
                 messageHistories.add(createMessageHistory(messageDTO, "전송 실패", "잘못된 전화번호 입니다."));
                 continue;
             }
 
             try {
-                MessageResponseDTO response = naverApi.requestNaverSmsApi(messageDTO);
+                MessageResponseDTO response = smsSender.send(messageDTO);
                 responses.add(response);
                 messageHistories.add(createMessageHistory(messageDTO, "전송 성공", null));
                 log.info("메시지 전송 성공 {}", messageDTO.getStoreName());
             } catch (Exception e) {
-                errorMessage.add(i + 1);
+                failedStores.add(messageDTO.getStoreName());
                 messageHistories.add(createMessageHistory(messageDTO, "전송 실패", e.getMessage()));
                 log.error("메시지 전송 실패 {}, {}", messageDTO.getStoreName(), e.getMessage());
             }

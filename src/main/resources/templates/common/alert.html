@@ -1,32 +1,23 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('발송 결과', 'message', ~{::#content})}">
 <body>
-
-<div id="results">
-    <!-- 결과는 자바스크립트에서 처리되므로 이 부분은 비워둡니다. -->
+<div id="content">
+  <div class="head">
+    <h1 th:if="${duplicate}">이미 처리한 요청입니다</h1>
+    <h1 th:if="${!duplicate and sentCount == null}">표시할 발송 결과가 없습니다</h1>
+    <h1 th:if="${!duplicate and sentCount != null}" th:text="${sentCount} + '곳에 문자를 보냈습니다'"></h1>
+  </div>
+  <div class="sheet sheet--pad sheet--narrow">
+    <p th:if="${duplicate}">같은 화면에서 두 번 보낸 요청이라 다시 보내지 않았습니다. 발송 기록에서 결과를 확인하세요.</p>
+    <th:block th:unless="${#lists.isEmpty(failedStores)}">
+      <p class="is-bad"><strong th:text="'보내지 못한 거래처 ' + ${#lists.size(failedStores)} + '곳'"></strong></p>
+      <ul><li th:each="store : ${failedStores}" th:text="${store}"></li></ul>
+    </th:block>
+    <div class="actions" style="margin-top: 18px">
+      <a class="btn btn--main" th:href="@{/automessage/message/log}">발송 기록 보기</a>
+      <a class="btn" th:href="@{/automessage}">오늘 업무로</a>
+    </div>
+  </div>
 </div>
-
-<script th:inline="javascript">
-    document.addEventListener("DOMContentLoaded", function() {
-        // 서버에서 전달된 응답 및 오류 메시지 처리
-        let responses = [[${responses}]];
-        let errorMessage = [[${errorMessage}]];
-
-        if (errorMessage && errorMessage.length > 0) {
-            // 오류 메시지 출력
-            let formattedErrors = errorMessage.map(index => `${index}번`).join(', ');
-            alert("실패: " + formattedErrors);
-            location.href = "/automessage";
-        } else if (responses && responses.length > 0) {
-            // 응답 메시지 출력
-            alert("성공");
-            location.href = "/automessage";
-        }
-    });
-</script>
-
 </body>
-</head>
 </html>

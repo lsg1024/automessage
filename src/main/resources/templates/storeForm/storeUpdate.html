@@ -1,70 +1,23 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <title>가게 정보 수정</title>
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('거래처 수정', 'stores', ~{::#content})}">
 <body>
-
-<div class="container">
-  <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-
-  <div class="jumbotron3">
-    <h4>가게 수정</h4>
-
-    <div style="display: flex; flex-direction: column; align-items: center; margin-top: 20%;">
-      <form th:action="@{/automessage/stores/{id}(id=${storeDTO.id})}" th:object="${storeDTO}" method="post">
-        <input type="hidden" th:field="*{id}">
-        <div>
-          <div class="update-div">
-            <label for="name">가게 이름</label>
-            <input class="update-input form-control" type="text" id="name" name="name"
-                   th:field="*{name}"
-                   th:placeholder="${#fields.hasErrors('name') ? #fields.errors('name')[0] : '이름 입력'}"
-                   th:errorclass="field-error">
-          </div>
-        </div>
-        <div>
-          <div class="update-div">
-            <label for="phone">전화번호</label>
-            <input class="update-input form-control" type="number" id="phone" name="phone"
-                   th:fields="*{phone}"
-                   th:placeholder="${#fields.hasErrors('phone') ? #fields.errors('phone')[0] : '번호 입력 - 제외'}"
-                   th:errorclass="field-error">
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: center; margin-top: 10%;">
-          <div>
-            <button type="submit" id="addRowButton" class="button">
-              <p class="btnText">수정</p>
-              <div class="btnTwo">
-                <p class="btnText2">확인</p>
-              </div>
-            </button>
-          </div>
-
-          <div style="margin-left: 20px">
-            <button type="button" id="submitButton" onclick="location.href='/automessage/stores'" class="button">
-              <p class="btnText">취소</p>
-              <div class="btnTwo">
-                <p class="btnText2">확인</p>
-              </div>
-            </button>
-          </div>
-        </div>
-      </form>
-
-      </div>
+<div id="content">
+  <div class="head"><h1>거래처 수정</h1></div>
+  <form class="sheet sheet--pad sheet--narrow" th:action="@{/automessage/stores/{id}(id=${storeDTO.id})}" th:object="${storeDTO}" method="post">
+    <input type="hidden" th:field="*{id}">
+    <label class="field"><span>거래처 이름</span>
+      <input class="input" type="text" th:field="*{name}" th:errorclass="field-error">
+      <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    </label>
+    <label class="field"><span>전화번호</span>
+      <input class="input" type="tel" th:field="*{phone}" th:errorclass="field-error" placeholder="숫자만 입력">
+      <span class="error" th:if="${#fields.hasErrors('phone')}">010 또는 011로 시작하는 11자리 숫자를 입력하세요.</span>
+    </label>
+    <div class="actions">
+      <button class="btn btn--main">수정 저장</button>
+      <a class="btn" th:href="@{/automessage/stores}">취소</a>
     </div>
-
+  </form>
 </div>
-
 </body>
-<script th:inline="javascript">
-  let message = /*[[${errorMessage}]]*/ '';
-  if (message && message.trim() !== '') {
-    alert(message);
-  }
-</script>
 </html>

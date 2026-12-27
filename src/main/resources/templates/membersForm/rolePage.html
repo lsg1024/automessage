@@ -1,59 +1,24 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('권한 변경', 'admin', ~{::#content})}">
 <body>
-<div class="container">
-  <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-  <div class="jumbotron3">
-    <h4>권한 수정</h4>
-    <div style="display: flex; flex-direction: column; align-items: center; margin-top: 20%;">
-      <form th:action="@{/automessage/admin/role/{id}(id=${memberDTO.userId})}" th:object="${memberDTO}" method="post" style="display:flex; flex-direction: column">
-
-        <input type="hidden" th:field="*{userId}">
-        <div>
-          <div class="update-div">
-            <label for="memberId">유저 이름</label>
-            <p class="update-input form-control" type="text" id="memberId" style="margin-bottom: 0"
-               th:text="*{memberId}"
-               th:field="*{memberId}">
-          </div>
-        </div>
-        <div>
-          <div class="update-div">
-            <label for="memberRole">권한</label>
-            <select class="update-input form-control" id="memberRole" name="memberRole"
-                    th:field="*{memberRole}">
-              <option value="USER">사용자</option>
-              <option value="WAIT">미승인</option>
-              <option value="ADMIN">관리자</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: center; margin-top: 10%;">
-          <div>
-            <button type="submit" id="addRowButton" class="button">
-              <p class="btnText">수정</p>
-              <div class="btnTwo">
-                <p class="btnText2">확인</p>
-              </div>
-            </button>
-          </div>
-
-          <div style="margin-left: 20px">
-            <button type="button" id="submitButton" onclick="location.href='/automessage/admin'" class="button">
-              <p class="btnText">취소</p>
-              <div class="btnTwo">
-                <p class="btnText2">확인</p>
-              </div>
-            </button>
-          </div>
-        </div>
-      </form>
+<div id="content">
+  <div class="head"><h1>권한 변경</h1></div>
+  <form class="sheet sheet--pad sheet--narrow" th:action="@{/automessage/admin/role/{id}(id=${memberDTO.userId})}" method="post">
+    <label class="field"><span>아이디</span>
+      <input class="input" type="text" name="memberId" readonly th:value="${memberDTO.memberId}">
+    </label>
+    <label class="field"><span>권한</span>
+      <select class="select" name="memberRole">
+        <option value="WAIT" th:selected="${memberDTO.memberRole == 'WAIT'}">승인 대기</option>
+        <option value="USER" th:selected="${memberDTO.memberRole == 'USER'}">일반유저</option>
+        <option value="ADMIN" th:selected="${memberDTO.memberRole == 'ADMIN'}">관리자</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button class="btn btn--main">권한 저장</button>
+      <a class="btn" th:href="@{/automessage/admin}">취소</a>
     </div>
-  </div>
+  </form>
 </div>
 </body>
 </html>

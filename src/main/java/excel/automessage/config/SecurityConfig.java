@@ -37,7 +37,7 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests((auth) -> auth
                         .requestMatchers("/", "/login", "/signup", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/automessage/admin").hasRole("ADMIN")
+                        .requestMatchers("/automessage/admin", "/automessage/admin/**").hasRole("ADMIN")
                         .requestMatchers("/automessage/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated());
 

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('받는 시각 설정', 'home', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head">
+    <div>
+      <h1>받는 시각 설정</h1>
+      <p>정한 시각에 골드펜에서 당일 엑셀을 받습니다. 저장하면 바로 적용됩니다.</p>
+    </div>
+  </div>
+  <div class="schedules">
+    <form class="schedule" th:each="entry : ${schedules}" th:action="@{/automessage/schedules/{type}(type=${entry.key.name()})}" method="post">
+      <h2 th:text="${entry.key.label}"></h2>
+      <label class="check"><input type="checkbox" name="enabled" value="true" th:checked="${entry.value.enabled}">자동 받기</label>
+      <input class="input" type="time" name="time" required th:aria-label="${entry.key.label} + ' 받는 시각'"
+             th:value="${#temporals.format(entry.value.time, 'HH:mm')}">
+      <fieldset class="schedule__days">
+        <legend>요일</legend>
+        <label th:each="day : ${weekdays}">
+          <input type="checkbox" name="days" th:value="${day.name()}" th:checked="${entry.value.days.contains(day)}">
+          <span th:text="${#strings.substring('월화수목금토일', day.value - 1, day.value)}"></span>
+        </label>
+      </fieldset>
+      <button type="submit" class="btn btn--main">저장</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

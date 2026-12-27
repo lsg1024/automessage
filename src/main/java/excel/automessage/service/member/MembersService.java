@@ -57,6 +57,7 @@ public class MembersService {
         return new AdminMembersDTO.Members(member.getUserId(), member.getMemberId(), member.getRole().toString());
     }
 
+    @Transactional
     public void adminUpdateRole(Long id, AdminMembersDTO.Members memberDTO) {
         Members member = membersRepository.findById(id).orElseThrow(() ->
                 new IllegalArgumentException("존재하지 않는 아이디 입니다."));

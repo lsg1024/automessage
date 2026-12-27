@@ -1,248 +1,68 @@
-<!DOCTYPE HTML>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: header}">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-</head>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('오늘 업무', 'home', ~{::#content})}">
 <body>
+<div id="content">
+  <div class="head">
+    <h1 th:text="${#temporals.format(#temporals.createToday(), 'M월 d일')} + ' 업무'">오늘 업무</h1>
+    <a class="btn" th:if="${scrapingEnabled}" th:href="@{/automessage/schedules}">받는 시각 설정</a>
+  </div>
 
-<div class="container">
+  <div class="jobs">
+    <section class="job job--sms">
+      <div class="job__name"><h2>출고 문자</h2><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></div>
+      <p>판매관리 파일로 거래처별 문자를 만듭니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${saleFile})}"></div>
+      <div class="actions">
+        <a class="btn btn--main" th:href="@{/automessage/message/auto_send}">오늘 문자 만들기</a>
+        <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${saleFile.type})}" method="post" data-busy="판매관리 파일을 받는 중입니다">
+          <button class="btn">새로 받기</button>
+        </form>
+        <a class="btn" th:href="@{/automessage/slips/received/{type}(type=${saleFile.type})}">전표 보기</a>
+      </div>
+    </section>
 
-    <div th:replace="~{fragments/bodyHeader :: bodyHeader}"></div>
-    <div class="jumbotron">
-        <div style="display: flex; align-items: center; flex-direction: column; margin-bottom: 50px;">
-            <div style="display: flex; justify-content: center; flex-basis: calc(50%);" >
-                <div>
-                    <form th:action="@{/automessage/message}" method="get">
-                        <button type="submit" class="button">
-                            <p class="btnText">메시지</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">전송</p>
-                            </div>
-                        </button>
-                    </form>
-                    <form th:action="@{/automessage/stores}" method="get" style="margin-top: 20px">
-                        <button type="submit" class="button">
-                            <p class="btnText">가게 목록</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">수정</p>
-                            </div>
-                        </button>
-                    </form>
-                    <div style="margin-top: 20px">
-                        <button type="button" class="button" onclick="openOrderDownloadModal()">
-                            <p class="btnText">오늘 주문장</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">다운</p>
-                            </div>
-                        </button>
-                    </div>
-                </div>
+    <section class="job job--order">
+      <div class="job__name"><h2>공장 주문장</h2><svg class="icon" aria-hidden="true"><use href="#i-order"/></svg></div>
+      <p>주문리스트 파일을 공장별 엑셀로 나눕니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${orderFile})}"></div>
+      <div class="actions">
+        <button type="button" class="btn btn--main" id="orderZip">전체 ZIP 받기</button>
+        <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${orderFile.type})}" method="post" data-busy="주문리스트 파일을 받는 중입니다">
+          <button class="btn">새로 받기</button>
+        </form>
+        <button type="button" class="btn" id="orderPick">공장 골라 받기</button>
+      </div>
+    </section>
 
-                <div>
-                    <form th:action="@{/automessage/message/log}" method="get" style="margin-left: 20px">
-                        <button type="submit" class="button">
-                            <p class="btnText">메시지 기록</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">확인</p>
-                            </div>
-                        </button>
-                    </form>
-                    <form th:action="@{/automessage/new}" method="get" style="margin-top: 20px; margin-left: 20px">
-                        <button type="submit" class="button">
-                            <p class="btnText">신규 가게</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">등록</p>
-                            </div>
-                        </button>
-                    </form>
-                    <form th:action="@{/automessage/order/additional}" method="get" style="margin-top: 20px; margin-left: 20px">
-                        <button type="submit" class="button">
-                            <p class="btnText">추가 주문장</p>
-                            <div class="btnTwo">
-                                <p class="btnText2">업로드</p>
-                            </div>
-                        </button>
-                    </form>
-                </div>
+    <section class="job job--repair">
+      <div class="job__name"><h2>수리 전표</h2><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg></div>
+      <p>오늘 접수한 수리를 라벨로 인쇄합니다.</p>
+      <div class="job__time" th:insert="~{fragments/received :: received(${repairFile})}"></div>
+      <div class="actions">
+        <a class="btn btn--main" th:href="@{/automessage/slips/received/{type}(type=${repairFile.type})}">전표 보기</a>
+        <form th:if="${scrapingEnabled}" th:action="@{/automessage/files/{type}/refresh(type=${repairFile.type})}" method="post" data-busy="수리리스트 파일을 받는 중입니다">
+          <button class="btn">새로 받기</button>
+        </form>
+      </div>
+    </section>
+  </div>
 
-            </div>
-            <div style="display: flex; justify-content: center; margin-top: 20px;">
-                <form th:action="@{/automessage/admin}" method="get">
-                    <button type="submit" class="button">
-                        <p class="btnText">유저 관리</p>
-                        <div class="btnTwo">
-                            <p class="btnText2">확인</p>
-                        </div>
-                    </button>
-                </form>
-            </div>
-        </div>
+  <div class="links">
+    <a th:href="@{/automessage/message/file_send}"><strong>파일로 문자 만들기</strong><span>직접 받은 판매관리 엑셀 사용</span></a>
+    <a th:href="@{/automessage/order/additional}"><strong>추가 주문장 만들기</strong><span>기존 주문을 뺀 새 항목만 정리</span></a>
+    <a th:href="@{/automessage/slips}"><strong>전표 인쇄</strong><span>날짜로 조회하거나 직접 받은 엑셀 사용</span></a>
+    <a th:href="@{/automessage/new/store}"><strong>거래처 등록</strong><span>이름과 전화번호 입력</span></a>
+  </div>
+
+  <dialog id="orderDialog" aria-labelledby="orderDialogTitle">
+    <h2 id="orderDialogTitle">공장 골라 받기</h2>
+    <p data-note></p>
+    <div class="factories"></div>
+    <div class="actions">
+      <button type="button" class="btn" data-close>닫기</button>
+      <button type="button" class="btn btn--main" data-each>모두 하나씩 받기</button>
     </div>
+  </dialog>
 </div>
-
-<!-- 주문장 다운로드 선택 모달 -->
-<div id="orderDownloadModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
-    <div style="background:#fff; border-radius:8px; padding:24px; min-width:340px; max-width:90%; max-height:80vh; overflow-y:auto; box-shadow:0 4px 20px rgba(0,0,0,0.2);">
-        <h4 style="margin:0 0 16px 0; text-align:center;">주문장 다운로드</h4>
-
-        <div style="display:flex; justify-content:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-            <button type="button" class="button" onclick="downloadAllAsZip()">
-                <p class="btnText">전체 ZIP</p>
-                <div class="btnTwo">
-                    <p class="btnText2">일괄 다운</p>
-                </div>
-            </button>
-            <button type="button" class="button" onclick="downloadAllSeparately()">
-                <p class="btnText">전체 개별</p>
-                <div class="btnTwo">
-                    <p class="btnText2">일괄 다운</p>
-                </div>
-            </button>
-        </div>
-
-        <hr style="margin:16px 0; border:none; border-top:1px solid #eee;"/>
-
-        <div style="font-size:13px; color:#555; margin-bottom:8px; text-align:center;">공장 하나만 받기</div>
-        <div id="factoryList" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="text-align:center; color:#999; font-size:13px;">불러오는 중...</div>
-        </div>
-
-        <div style="display:flex; justify-content:center; margin-top:20px;">
-            <button type="button" onclick="closeOrderDownloadModal()"
-                    style="padding:8px 20px; background:#999; color:#fff; border:none; border-radius:4px; cursor:pointer;">
-                닫기
-            </button>
-        </div>
-    </div>
-</div>
-
-<script th:inline="javascript">
-
-    document.addEventListener("DOMContentLoaded", function () {
-        let message = /*[[${success}]]*/ '';
-        if (message) {
-            alert(message);
-        }
-    })
-
-    document.addEventListener("DOMContentLoaded", function () {
-        let message = /*[[${errorMessage}]]*/ '';
-        if (message) {
-            alert(message);
-        }
-    })
-
-    function openOrderDownloadModal() {
-        const modal = document.getElementById('orderDownloadModal');
-        modal.style.display = 'flex';
-
-        const list = document.getElementById('factoryList');
-        list.innerHTML = '<div style="text-align:center; color:#999; font-size:13px;">불러오는 중...</div>';
-
-        fetch('/automessage/order/factories', { credentials: 'same-origin' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('factories fetch failed: ' + res.status);
-                return res.json();
-            })
-            .then(function (data) {
-                const factories = (data && data.factories) || [];
-                const fileDate = (data && data.fileDate) || '';
-                const isToday = data && data.isToday !== false;
-
-                // 당일 주문리스트가 아니라면 confirm 으로 진행 여부 확인
-                if (!isToday && fileDate) {
-                    const proceed = confirm(
-                        '아직 업데이트 되지 않은 이전 날짜의 주문리스트입니다.\n' +
-                        '파일 접수일: ' + fileDate + '\n' +
-                        '오늘 날짜: ' + (data.today || '') + '\n\n' +
-                        '확인을 누르면 다운로드를 진행하고, 취소를 누르면 홈으로 돌아갑니다.'
-                    );
-                    if (!proceed) {
-                        closeOrderDownloadModal();
-                        window.location.href = '/automessage';
-                        return;
-                    }
-                }
-
-                if (factories.length === 0) {
-                    list.innerHTML = '<div style="text-align:center; color:#999; font-size:13px;">표시할 공장이 없습니다.</div>';
-                    return;
-                }
-                list.innerHTML = '';
-                factories.forEach(function (factory) {
-                    const a = document.createElement('a');
-                    a.href = '/automessage/order/download/single?factory=' + encodeURIComponent(factory);
-                    a.textContent = factory;
-                    a.style.cssText = 'display:block; padding:10px 16px; background:#3D4C53; color:#fff; text-align:center; text-decoration:none; border-radius:4px; font-weight:bold;';
-                    a.addEventListener('mouseenter', function () { a.style.background = '#26A69A'; });
-                    a.addEventListener('mouseleave', function () { a.style.background = '#3D4C53'; });
-                    list.appendChild(a);
-                });
-            })
-            .catch(function (err) {
-                console.error(err);
-                list.innerHTML = '<div style="text-align:center; color:#c00; font-size:13px;">목록을 불러오지 못했습니다.</div>';
-            });
-    }
-
-    function closeOrderDownloadModal() {
-        document.getElementById('orderDownloadModal').style.display = 'none';
-    }
-
-    function downloadAllAsZip() {
-        window.location = '/automessage/order/download';
-    }
-
-    function downloadAllSeparately() {
-        fetch('/automessage/order/factories', { credentials: 'same-origin' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('factories fetch failed: ' + res.status);
-                return res.json();
-            })
-            .then(function (data) {
-                const factories = (data && data.factories) || [];
-                if (!factories || factories.length === 0) {
-                    alert('다운로드할 공장이 없습니다.');
-                    return;
-                }
-
-                if (factories.length > 1) {
-                    const ok = confirm(factories.length + '개의 파일을 개별로 다운로드합니다.\n브라우저에서 "여러 파일 다운로드 허용"을 묻는 경우 허용을 눌러주세요.');
-                    if (!ok) return;
-                }
-
-                factories.forEach(function (factory, idx) {
-                    setTimeout(function () {
-                        const a = document.createElement('a');
-                        a.href = '/automessage/order/download/single?factory=' + encodeURIComponent(factory);
-                        a.download = ''; // 브라우저에 download intent 명시
-                        a.style.display = 'none';
-                        document.body.appendChild(a);
-                        a.click();
-                        setTimeout(function () { a.remove(); }, 1000);
-                    }, idx * 600); // 600ms 간격으로 순차 트리거 (너무 빠르면 브라우저가 무시함)
-                });
-
-                // 마지막 다운로드가 충분히 시작된 후 모달 닫기
-                setTimeout(closeOrderDownloadModal, factories.length * 600 + 300);
-            })
-            .catch(function (err) {
-                console.error(err);
-                alert('공장 목록을 불러오지 못했습니다.');
-            });
-    }
-
-    // 모달 바깥 영역 클릭 시 닫기
-    document.addEventListener("DOMContentLoaded", function () {
-        const modal = document.getElementById('orderDownloadModal');
-        if (modal) {
-            modal.addEventListener('click', function (e) {
-                if (e.target === modal) closeOrderDownloadModal();
-            });
-        }
-    });
-
-</script>
-
 </body>
 </html>
