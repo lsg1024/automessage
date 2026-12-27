@@ -23,7 +23,7 @@
 | `NHN_SMS_SECRET_KEY` | 시크릿 키 |
 | `NHN_SMS_SENDER_PHONE` | 등록이 승인된 발신번호(숫자만) |
 
-`SMS_PROVIDER=nhn` 인데 나머지 값이 하나라도 비어 있으면 앱이 시작되지 않는다. 넣는 방법은 [nas-secrets.md](nas-secrets.md) 에 있다.
+`SMS_PROVIDER=nhn` 인데 나머지 값이 하나라도 비어 있으면 앱이 시작되지 않는다.
 
 ## 3. 전환 순서
 
