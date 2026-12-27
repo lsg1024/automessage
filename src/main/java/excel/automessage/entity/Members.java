@@ -38,6 +38,7 @@ public class Members  {
 
         if (role.equals("USER") || role.equals("WAIT") || role.equals("ADMIN")) {
             this.role = Role.valueOf(role);
+            return;
         }
         throw new IllegalArgumentException("잘못된 권한 설정 입니다.");
     }
